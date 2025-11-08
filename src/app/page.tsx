@@ -4,7 +4,10 @@ import {
   ArrowRight, MessageCircle, Smartphone, Users, CheckCircle, Star, 
   Play, Award, Clock, Shield, Heart, Zap, Globe, Mail, Phone,
   ChevronRight, Quote,
-  ChevronDown
+  ChevronDown,
+  Twitter,
+  Facebook,
+  Linkedin
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,8 +20,28 @@ import { WaitlistForm } from '@/components/custom/waitlist-form';
 import { FeatureCard } from '@/components/custom/feature-card';
 import { PricingCard } from '@/components/custom/pricing-card';
 import { StyledInput } from '@/components/custom/styled-input';
+import { AboutModal } from '@/components/custom/modals/about-modal';
+import { ContactModal } from '@/components/custom/modals/contact-modal';
+import { PrivacyModal } from '@/components/custom/modals/privacy-modal';
+import { TermsModal } from '@/components/custom/modals/terms-modal';
+import { SocialModal } from '@/components/custom/modals/social-modal';
+import { useState } from 'react';
+
+
+
+
 
 export default function Home() {
+
+  // Modal states
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [socialOpen, setSocialOpen] = useState(false);
+  const [socialPlatform, setSocialPlatform] = useState<'twitter' | 'linkedin' | 'facebook'>('twitter');
+
+
   const scrollToSection = (sectionId: string) => {
     const element = document.querySelector(sectionId);
     if (element) {
@@ -30,6 +53,13 @@ export default function Home() {
     console.log('Joining waitlist for plan:', plan);
     scrollToSection('#waitlist');
   };
+
+  
+  const handleSocialClick = (platform: 'twitter' | 'linkedin' | 'facebook') => {
+    setSocialPlatform(platform);
+    setSocialOpen(true);
+  };
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -242,286 +272,74 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section id="testimonials" className="container mx-auto px-4 py-16 scroll-mt-20">
+
+      {/* Pricing Section */}
+      <section id="pricing" className="container mx-auto px-4 py-16 bg-white rounded-3xl my-16 scroll-mt-20">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            Success Stories
+            Simple, Affordable Pricing
           </h2>
           <p className="text-xl text-gray-600">
-            Hear from people who found jobs through HireText
+            Choose the plan that works for you
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
-          {[
-            { 
-              name: 'Chiamaka O.', 
-              role: 'Marketing Manager', 
-              text: 'Found my dream job in 2 weeks! The WhatsApp bot made applying so easy. No more filling out long forms.' 
-            },
-            { 
-              name: 'Emeka T.', 
-              role: 'Software Developer', 
-              text: 'As someone who prefers feature phones, HireText was a game-changer for my job search. Got 3 interviews in one week!' 
-            },
-            { 
-              name: 'Amina S.', 
-              role: 'HR Recruiter', 
-              text: 'We\'ve hired 15 amazing candidates through HireText. The quality of applicants and the platform\'s efficiency is outstanding.' 
-            }
-          ].map((testimonial, index) => (
-            <Card key={index} className="border-0 shadow-lg hover:shadow-xl transition-shadow duration-300 group">
-              <CardContent className="p-6">
-                <div className="flex items-center mb-4">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star key={star} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <Quote className="h-8 w-8 text-blue-600 mb-4 opacity-70" />
-                <p className="text-gray-600 mb-4 italic leading-relaxed">"{testimonial.text}"</p>
-                <div className="border-t border-gray-100 pt-4">
-                  <div className="font-semibold text-gray-900">{testimonial.name}</div>
-                  <div className="text-gray-500 text-sm">{testimonial.role}</div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <PricingCard
+            title="Job Seeker Pro"
+            price="₦1,000"
+            period="month"
+            description="Perfect for individuals looking for their next opportunity"
+            features={[
+              "SMS Job Alerts",
+              "USSD Application System", 
+              "Profile Visibility to Employers",
+              "Basic Job Matching",
+              "Email Support"
+            ]}
+            badge="Most Popular"
+            popular={true}
+            variant="blue"
+            onJoinWaitlist={handleJoinWaitlist}
+          />
+
+          <PricingCard
+            title="Business Plan"
+            price="₦10,000"
+            period="month"
+            description="For companies looking to hire the best talent"
+            features={[
+              "Unlimited Job Posts",
+              "Advanced Applicant Dashboard",
+              "WhatsApp Integration",
+              "Candidate Screening Tools",
+              "Priority Support",
+              "Analytics & Reports"
+            ]}
+            badge="For Companies"
+            popular={false}
+            variant="green"
+            onJoinWaitlist={handleJoinWaitlist}
+          />
+        </div>
+
+        {/* Additional Plan for Job Seekers */}
+        <div className="max-w-md mx-auto mt-12">
+          <Card className="border-2 border-purple-200">
+            <CardContent className="p-6 text-center">
+              <Badge className="mb-3 bg-purple-600">WhatsApp Only</Badge>
+              <h3 className="text-xl font-bold mb-2">WhatsApp Plan - ₦1,000/month</h3>
+              <p className="text-gray-600 mb-4">For smartphone users who prefer WhatsApp</p>
+              <Button 
+                className="bg-purple-600 hover:bg-purple-700"
+                onClick={() => handleJoinWaitlist('WhatsApp Plan')}
+              >
+                Join Waitlist
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </section>
-
-      {/* Pricing Section */}
-<section id="pricing" className="container mx-auto px-4 py-20 scroll-mt-20">
-  <div className="text-center mb-16">
-    <Badge className="px-4 py-2 text-sm mb-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0">
-      💰 Pricing
-    </Badge>
-    <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-      Simple, <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Transparent</span> Pricing
-    </h2>
-    <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-      No hidden fees. No surprises. Choose the plan that fits your needs.
-    </p>
-  </div>
-
-  {/* Toggle Switch for Annual/Monthly - Optional */}
-  <div className="flex justify-center mb-12">
-    <div className="bg-gray-100 rounded-2xl p-1 flex">
-      <button className="px-6 py-3 rounded-xl font-semibold text-gray-700 bg-white shadow-sm transition-all duration-300">
-        Monthly
-      </button>
-      <button className="px-6 py-3 rounded-xl font-semibold text-gray-500 hover:text-gray-700 transition-all duration-300">
-        Annual <span className="text-green-500 text-sm">(Save 20%)</span>
-      </button>
-    </div>
-  </div>
-
-  <div className="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-    {/* WhatsApp Plan */}
-    <div className="group relative">
-      <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl blur opacity-20 group-hover:opacity-30 transition duration-300"></div>
-      <PricingCard
-        title="WhatsApp Plan"
-        price="₦1,000"
-        period="month"
-        description="Perfect for smartphone users who prefer WhatsApp"
-        features={[
-          "WhatsApp Job Alerts",
-          "Quick Apply via WhatsApp", 
-          "Rich Media Support",
-          "Instant Notifications",
-          "Profile Updates via Chat",
-          "Basic Job Matching"
-        ]}
-        badge="Popular"
-        popular={false}
-        variant="purple"
-        onJoinWaitlist={handleJoinWaitlist}
-        className="relative bg-white"
-      />
-    </div>
-
-    {/* Job Seeker Pro - Featured */}
-    <div className="group relative lg:scale-105 lg:-translate-y-4">
-      <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-3xl blur opacity-30 group-hover:opacity-40 transition duration-300"></div>
-      <PricingCard
-        title="Job Seeker Pro"
-        price="₦1,000"
-        period="month"
-        description="Complete SMS solution for all mobile phones"
-        features={[
-          "SMS Job Alerts",
-          "USSD Application System", 
-          "Profile Visibility to Employers",
-          "Advanced Job Matching",
-          "Priority Applicant Status",
-          "Email & SMS Support",
-          "CV Storage & Access"
-        ]}
-        badge="Most Popular"
-        popular={true}
-        variant="blue"
-        onJoinWaitlist={handleJoinWaitlist}
-        className="relative bg-gradient-to-b from-blue-50 to-white border-blue-200 shadow-xl"
-      />
-    </div>
-
-    {/* Business Plan */}
-    <div className="group relative">
-      <div className="absolute -inset-0.5 bg-gradient-to-r from-green-500 to-emerald-500 rounded-3xl blur opacity-20 group-hover:opacity-30 transition duration-300"></div>
-      <PricingCard
-        title="Business Plan"
-        price="₦10,000"
-        period="month"
-        description="Complete hiring solution for companies"
-        features={[
-          "Unlimited Job Posts",
-          "Advanced Applicant Dashboard",
-          "WhatsApp & SMS Integration",
-          "AI Candidate Screening",
-          "Priority Customer Support",
-          "Advanced Analytics & Reports",
-          "Bulk Candidate Management",
-          "Custom Branding"
-        ]}
-        badge="For Companies"
-        popular={false}
-        variant="green"
-        onJoinWaitlist={handleJoinWaitlist}
-        className="relative bg-white"
-      />
-    </div>
-  </div>
-
-  {/* Combo Plan - Centered below */}
-  <div className="max-w-2xl mx-auto mt-16 group">
-    <div className="absolute -inset-0.5 bg-gradient-to-r from-orange-500 to-red-500 rounded-3xl blur opacity-20 group-hover:opacity-30 transition duration-300"></div>
-    <Card className="relative border-2 border-orange-200 bg-gradient-to-br from-orange-50 to-red-50">
-      <CardContent className="p-8 text-center">
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white border-0 px-4 py-2">
-            🚀 Best Value
-          </Badge>
-          <Badge variant="outline" className="border-orange-300 text-orange-600">
-            Save ₦500/month
-          </Badge>
-        </div>
-        
-        <div className="flex items-baseline justify-center gap-2 mb-4">
-          <h3 className="text-2xl font-bold text-gray-900">Combo Plan</h3>
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-orange-600">₦1,500</span>
-            <span className="text-gray-600">/month</span>
-          </div>
-        </div>
-
-        <p className="text-gray-600 mb-6 max-w-md mx-auto">
-          Get the best of both worlds - SMS and WhatsApp. Perfect for maximum reach and convenience.
-        </p>
-
-        <div className="grid md:grid-cols-2 gap-4 mb-6 text-sm text-left">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 text-xs">✓</span>
-              </div>
-              <span>All SMS Plan Features</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 text-xs">✓</span>
-              </div>
-              <span>All WhatsApp Features</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 text-xs">✓</span>
-              </div>
-              <span>Dual Channel Alerts</span>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 text-xs">✓</span>
-              </div>
-              <span>Cross-Platform Sync</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 text-xs">✓</span>
-              </div>
-              <span>Priority Matching</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 text-xs">✓</span>
-              </div>
-              <span>Enhanced Visibility</span>
-            </div>
-          </div>
-        </div>
-
-        <Button 
-          className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-          onClick={() => handleJoinWaitlist('Combo Plan')}
-        >
-          Get Best Value Deal
-        </Button>
-
-        <p className="text-xs text-gray-500 mt-3">
-          Save ₦500 compared to buying plans separately
-        </p>
-      </CardContent>
-    </Card>
-  </div>
-
-  {/* Trust Indicators */}
-  <div className="mt-16 text-center">
-    <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-      <div className="flex items-center justify-center gap-3 text-gray-600">
-        <Shield className="h-5 w-5 text-green-500" />
-        <span className="font-medium">Secure Payment</span>
-      </div>
-      <div className="flex items-center justify-center gap-3 text-gray-600">
-        <Clock className="h-5 w-5 text-blue-500" />
-        <span className="font-medium">Cancel Anytime</span>
-      </div>
-      <div className="flex items-center justify-center gap-3 text-gray-600">
-        <Heart className="h-5 w-5 text-red-500" />
-        <span className="font-medium">7-Day Support</span>
-      </div>
-    </div>
-  </div>
-
-  {/* Enterprise Solution */}
-  <div className="mt-16 text-center">
-    <div className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-3xl p-8 border border-gray-200">
-      <div className="w-16 h-16 bg-gradient-to-r from-gray-600 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-        <Award className="h-8 w-8 text-white" />
-      </div>
-      <h3 className="text-2xl font-bold text-gray-900 mb-2">Need Enterprise Solution?</h3>
-      <p className="text-gray-600 mb-6 max-w-md mx-auto">
-        Custom pricing for large organizations with unique hiring needs.
-      </p>
-      <div className="flex flex-col sm:flex-row gap-4 justify-center">
-        <Button 
-          variant="outline"
-          className="border-blue-200 text-blue-600 hover:bg-blue-50 px-8 py-3 rounded-xl"
-          onClick={() => handleJoinWaitlist('Enterprise Plan')}
-        >
-          Contact Sales
-        </Button>
-        <Button 
-          className="bg-gray-800 hover:bg-gray-900 px-8 py-3 rounded-xl"
-          onClick={() => handleJoinWaitlist('Enterprise Demo')}
-        >
-          Request Demo
-        </Button>
-      </div>
-    </div>
-  </div>
-</section>
 
       {/* FAQ Section */}
      <section id="faq" className="container mx-auto px-4 py-20 scroll-mt-20">
@@ -608,7 +426,9 @@ export default function Home() {
       </div>
     </div>
   </div>
-</section> {/* Final CTA */}
+</section> 
+
+  {/* Final CTA */}
       <section id="waitlist" className="container mx-auto px-4 py-16 text-center scroll-mt-20">
         <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-3xl p-8 md:p-12 text-white">
           <Badge variant="secondary" className="mb-4 bg-blue-500 text-white">
@@ -644,9 +464,10 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-gray-200 bg-white">
+     <footer className="border-t border-gray-200 bg-white">
         <div className="container mx-auto px-4 py-12">
           <div className="grid md:grid-cols-4 gap-8">
+            {/* Company Info */}
             <div>
               <div className="flex items-center space-x-2 mb-4">
                 <MessageCircle className="h-6 w-6 text-blue-600" />
@@ -657,53 +478,77 @@ export default function Home() {
                 Making job search accessible to everyone.
               </p>
               <div className="flex space-x-3">
-                <button className="text-gray-400 hover:text-blue-600 transition-colors">
-                  <span className="sr-only">Twitter</span>
-                  {/* Add social icons here */}
+                <button 
+                  onClick={() => handleSocialClick('twitter')}
+                  className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-600 hover:bg-blue-100 hover:text-blue-600 transition-all duration-300 hover:scale-110"
+                >
+                  <Twitter className="h-5 w-5" />
                 </button>
-                <button className="text-gray-400 hover:text-blue-600 transition-colors">
-                  <span className="sr-only">LinkedIn</span>
-                  {/* Add social icons here */}
+                <button 
+                  onClick={() => handleSocialClick('linkedin')}
+                  className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-600 hover:bg-blue-100 hover:text-blue-600 transition-all duration-300 hover:scale-110"
+                >
+                  <Linkedin className="h-5 w-5" />
                 </button>
-                <button className="text-gray-400 hover:text-blue-600 transition-colors">
-                  <span className="sr-only">Facebook</span>
-                  {/* Add social icons here */}
+                <button 
+                  onClick={() => handleSocialClick('facebook')}
+                  className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-600 hover:bg-blue-100 hover:text-blue-600 transition-all duration-300 hover:scale-110"
+                >
+                  <Facebook className="h-5 w-5" />
                 </button>
               </div>
             </div>
+
+            {/* Job Seekers */}
             <div>
               <h3 className="font-semibold mb-4">For Job Seekers</h3>
               <ul className="space-y-2">
-                <li><button onClick={() => scrollToSection('#how-it-works')} className="text-gray-600 hover:text-blue-600 transition-colors">How It Works</button></li>
-                <li><button onClick={() => scrollToSection('#pricing')} className="text-gray-600 hover:text-blue-600 transition-colors">Pricing</button></li>
-                <li><button onClick={() => scrollToSection('#faq')} className="text-gray-600 hover:text-blue-600 transition-colors">FAQ</button></li>
-                <li><button onClick={() => scrollToSection('#testimonials')} className="text-gray-600 hover:text-blue-600 transition-colors">Success Stories</button></li>
+                <li><button onClick={() => scrollToSection('#how-it-works')} className="text-gray-600 hover:text-blue-600 transition-colors text-left">How It Works</button></li>
+                <li><button onClick={() => scrollToSection('#pricing')} className="text-gray-600 hover:text-blue-600 transition-colors text-left">Pricing</button></li>
+                <li><button onClick={() => scrollToSection('#faq')} className="text-gray-600 hover:text-blue-600 transition-colors text-left">FAQ</button></li>
+                <li><button onClick={() => scrollToSection('#testimonials')} className="text-gray-600 hover:text-blue-600 transition-colors text-left">Success Stories</button></li>
               </ul>
             </div>
+
+            {/* Companies */}
             <div>
               <h3 className="font-semibold mb-4">For Companies</h3>
               <ul className="space-y-2">
-                <li><button onClick={() => scrollToSection('#how-it-works')} className="text-gray-600 hover:text-blue-600 transition-colors">Hire Talent</button></li>
-                <li><button onClick={() => scrollToSection('#pricing')} className="text-gray-600 hover:text-blue-600 transition-colors">Pricing</button></li>
-                <li><button onClick={() => scrollToSection('#testimonials')} className="text-gray-600 hover:text-blue-600 transition-colors">Success Stories</button></li>
-                <li><button onClick={() => scrollToSection('#waitlist')} className="text-gray-600 hover:text-blue-600 transition-colors">Get Early Access</button></li>
+                <li><button onClick={() => scrollToSection('#how-it-works')} className="text-gray-600 hover:text-blue-600 transition-colors text-left">Hire Talent</button></li>
+                <li><button onClick={() => scrollToSection('#pricing')} className="text-gray-600 hover:text-blue-600 transition-colors text-left">Pricing</button></li>
+                <li><button onClick={() => scrollToSection('#testimonials')} className="text-gray-600 hover:text-blue-600 transition-colors text-left">Success Stories</button></li>
+                <li><button onClick={() => scrollToSection('#waitlist')} className="text-gray-600 hover:text-blue-600 transition-colors text-left">Get Early Access</button></li>
               </ul>
             </div>
+
+            {/* Company Links */}
             <div>
               <h3 className="font-semibold mb-4">Company</h3>
               <ul className="space-y-2">
-                <li><a href="#" className="text-gray-600 hover:text-blue-600 transition-colors">About Us</a></li>
-                <li><a href="#" className="text-gray-600 hover:text-blue-600 transition-colors">Contact</a></li>
-                <li><a href="#" className="text-gray-600 hover:text-blue-600 transition-colors">Privacy Policy</a></li>
-                <li><a href="#" className="text-gray-600 hover:text-blue-600 transition-colors">Terms of Service</a></li>
+                <li><button onClick={() => setAboutOpen(true)} className="text-gray-600 hover:text-blue-600 transition-colors text-left">About Us</button></li>
+                <li><button onClick={() => setContactOpen(true)} className="text-gray-600 hover:text-blue-600 transition-colors text-left">Contact</button></li>
+                <li><button onClick={() => setPrivacyOpen(true)} className="text-gray-600 hover:text-blue-600 transition-colors text-left">Privacy Policy</button></li>
+                <li><button onClick={() => setTermsOpen(true)} className="text-gray-600 hover:text-blue-600 transition-colors text-left">Terms of Service</button></li>
               </ul>
             </div>
           </div>
+
+          {/* Copyright */}
           <div className="border-t border-gray-200 mt-8 pt-8 text-center text-gray-600">
             <p>© 2025 HireText. All rights reserved. Making job search accessible to everyone.</p>
           </div>
         </div>
       </footer>
-    </div>
+
+      {/* Modals */}
+      <AboutModal isOpen={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
+      <PrivacyModal isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+      <TermsModal isOpen={termsOpen} onClose={() => setTermsOpen(false)} />
+      <SocialModal 
+        isOpen={socialOpen} 
+        onClose={() => setSocialOpen(false)} 
+        platform={socialPlatform}
+      />   </div>
   );
 }
